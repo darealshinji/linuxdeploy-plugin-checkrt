@@ -197,7 +197,7 @@ static void copy_lib(const char *dir, const char *subdir, const char *libname)
 static void *get_offset(ElfW(Off) offset)
 {
     if (offset >= size) {
-        errx(1, "%s", "*** offset exceeds filesize ***"); \
+        errx(1, "%s", "*** offset exceeds filesize ***");
     }
 
     return (addr + offset);
