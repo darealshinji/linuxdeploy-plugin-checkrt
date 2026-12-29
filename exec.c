@@ -141,7 +141,7 @@ static char* const* read_env_from_process(pid_t pid)
 static int is_external_process(const char *filename)
 {
     const char *appdir = getenv("APPDIR");
-    if (!appdir)
+    if (!appdir || !filename)
         return 0;
     DEBUG_PRINT("APPDIR = %s\n", appdir);
 
@@ -151,7 +151,8 @@ static int is_external_process(const char *filename)
 static int exec_common(execve_func_t function, const char *filename, char* const argv[], char* const envp[])
 {
     // Try to get the canonical path in case it's a relative path or symbolic link.
-    char *fullpath = canonicalize_file_name(filename);
+    char *canonical = canonicalize_file_name(filename);
+    const char *fullpath = canonical ? canonical : filename;
     DEBUG_PRINT("filename %s, fullpath %s\n", filename, fullpath);
 
     char* const *env = envp;
@@ -165,8 +166,7 @@ static int exec_common(execve_func_t function, const char *filename, char* const
     }
     int ret = function(filename, argv, env);
 
-    if (fullpath != filename)
-        free(fullpath);
+    free(canonical);
 
     if (env != envp)
         env_free(env);
